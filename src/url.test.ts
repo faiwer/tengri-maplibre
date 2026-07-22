@@ -59,6 +59,8 @@ describe('parseTengriRequest', () => {
   });
 
   it('rejects an unknown tile type', () => {
-    expect(() => parseTengriRequest(`${BASE}?maxZ=5&t=png`)).toThrow(/tile type/);
+    expect(() => parseTengriRequest(`${BASE}?maxZ=5&t=png`)).toThrow(
+      /tile type/,
+    );
   });
 });

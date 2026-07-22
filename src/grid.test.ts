@@ -14,7 +14,11 @@ describe('TengriGrid', () => {
   it('locates the clipped corner block and slot', () => {
     // Mirrors blocks.rs `block_for_locates_clipped_corner`: width 130 -> 3
     // block cols (last is 2 wide), height 70 -> 2 block rows (last is 6 tall).
-    const grid = new TengriGrid({ minX: 0, minY: 0, maxX: 129, maxY: 69 }, 11, 11);
+    const grid = new TengriGrid(
+      { minX: 0, minY: 0, maxX: 129, maxY: 69 },
+      11,
+      11,
+    );
     // Last block in the 3x2 grid, slot uses the clipped width (2): 5*2 + 1.
     expect(grid.blockFor(11, 129, 69)).toEqual({ blockId: 5, slotInBlock: 11 });
   });
@@ -28,7 +32,11 @@ describe('TengriGrid', () => {
   describe('neighbourBlockIds', () => {
     // z11: 128 tiles -> 2x2 blocks (ids 0..3, row-major). z10: 64 tiles -> 1
     // block (id 4). Mirrors the geometry in pack_extras.rs `collect_candidates`.
-    const grid = new TengriGrid({ minX: 0, minY: 0, maxX: 127, maxY: 127 }, 10, 11);
+    const grid = new TengriGrid(
+      { minX: 0, minY: 0, maxX: 127, maxY: 127 },
+      10,
+      11,
+    );
 
     it('resolves parent + siblings for a top-left leaf block', () => {
       // [parent, sib-h, sib-v, sib-diag, cousin-h, cousin-v, cousin-diag].

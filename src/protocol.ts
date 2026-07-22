@@ -81,7 +81,9 @@ export function registerTengriProtocol(
       case 'webp':
         return { data: webpTileToArrayBuffer(bytes) };
       default:
-        throw new Error(`tengri: unsupported tile kind "${source.params.kind}"`);
+        throw new Error(
+          `tengri: unsupported tile kind "${source.params.kind}"`,
+        );
     }
   });
 }
