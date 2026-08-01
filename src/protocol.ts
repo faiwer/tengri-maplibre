@@ -1,7 +1,5 @@
 import { TengriArchive } from './archive';
-import { decompressDemTile } from './dem/decompress';
-import { readCompressedDemTile } from './dem/readTile';
-import { demToTerrariumPng } from './dem/terrarium';
+import { demBytesToTerrariumPng } from './dem/tile';
 import { buildTileJson } from './tilejson';
 import { parseTengriRequest, PROTOCOL, type TengriParams } from './url';
 import { webpTileToArrayBuffer } from './webp';
@@ -74,10 +72,10 @@ export function registerTengriProtocol(
     );
 
     switch (source.params.kind) {
-      case 'dem': {
-        const dem = decompressDemTile(readCompressedDemTile(bytes));
-        return { data: await demToTerrariumPng(dem, source.params.tileSize) };
-      }
+      case 'dem':
+        return {
+          data: await demBytesToTerrariumPng(bytes, source.params.tileSize),
+        };
       case 'webp':
         return { data: webpTileToArrayBuffer(bytes) };
       default:
