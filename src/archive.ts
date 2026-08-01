@@ -29,12 +29,37 @@ export class TengriArchive {
    * BlockEntry} that upgrades from packed bytes to a decoded slot table. */
   private readonly cache: Lru<number, Promise<BlockEntry>>;
 
+  /** Live archives keyed by `fileUrl`, so all consumers of one `.tengri-map`
+   * share a single range-request LRU. See {@link TengriArchive.shared}. */
+  private static readonly instances = new Map<string, TengriArchive>();
+
   constructor(
     private readonly params: TengriParams,
     options?: { cacheSize?: number },
   ) {
     this.grid = new TengriGrid(params.bounds, params.minZoom, params.maxZoom);
     this.cache = new Lru(options?.cacheSize ?? DEFAULT_CACHE_SIZE);
+  }
+
+  /**
+   * Get the shared archive for `params.fileUrl`, constructing it on first use.
+   * A `.tengri-map` has one fixed geometry, so the file URL is a sound identity
+   * key — every consumer (the maplibre protocol, the DEM loader, the chart)
+   * then hits one LRU instead of each pulling tiles independently. `options`
+   * (e.g. `cacheSize`) only applies on the first, constructing call.
+   */
+  static shared(
+    params: TengriParams,
+    options?: { cacheSize?: number },
+  ): TengriArchive {
+    const existing = this.instances.get(params.fileUrl);
+    if (existing) {
+      return existing;
+    }
+
+    const archive = new TengriArchive(params, options);
+    this.instances.set(params.fileUrl, archive);
+    return archive;
   }
 
   /** Raw stored bytes of tile `(z, x, y)` — DEM chunk or WebP image. */

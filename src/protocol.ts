@@ -50,7 +50,9 @@ export function registerTengriProtocol(
       if (!sources.has(params.fileUrl)) {
         sources.set(params.fileUrl, {
           params,
-          archive: new TengriArchive(params, { cacheSize: options.cacheSize }),
+          archive: TengriArchive.shared(params, {
+            cacheSize: options.cacheSize,
+          }),
         });
       }
       return { data: buildTileJson(params) };
